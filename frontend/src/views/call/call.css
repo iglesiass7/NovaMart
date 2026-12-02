@@ -60,3 +60,18 @@
   .call-orb { width: 52px; height: 52px; }
   .transcript-line { max-width: 100%; }
 }
+
+/* Acciones: botón principal + alternativa por texto */
+.call-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.call-secondary { min-height: 52px; padding: 0 20px; border: 1.5px solid var(--nova-night); border-radius: 14px; color: var(--nova-night); background: transparent; font-size: 15px; font-weight: 600; cursor: pointer; }
+.call-secondary:hover:not(:disabled) { background: rgba(15, 27, 61, 0.06); }
+.call-secondary:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* Caja para escribir */
+.composer { display: grid; gap: 6px; margin-top: 14px; }
+.composer-label { font-size: 13px; font-weight: 600; color: var(--nova-night); opacity: 0.75; }
+.composer-row { display: flex; gap: 8px; }
+.composer-input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1.5px solid rgba(15, 27, 61, 0.2); border-radius: 12px; font: inherit; font-size: 15px; color: var(--nova-night); background: #fff; }
+.composer-input:focus { outline: none; border-color: var(--nova-amber); box-shadow: 0 0 0 3px rgba(255, 176, 32, 0.25); }
+.composer-send { min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; color: var(--nova-night); background: var(--nova-amber); font-weight: 700; cursor: pointer; }
+.composer-send:disabled { cursor: not-allowed; opacity: 0.5; }

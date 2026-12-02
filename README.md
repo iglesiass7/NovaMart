@@ -42,12 +42,14 @@ No hace falta backend propio ni variables de entorno: el agent ID ya viene confi
 | --- | --- | --- |
 | `idle` | Disponible | Llamar a Sofía |
 | `connecting` | Conectando… | Cancelar |
-| `active` | Sofía está hablando / escuchando · silenciar micrófono | Terminar llamada |
+| `active` | Sofía está hablando / escuchando · silenciar micrófono (en texto: "Chat activo" y caja para escribir) | Terminar llamada / Terminar chat |
 | `ending` | Finalizando | (deshabilitado) |
 | `ended` | Llamada finalizada · quién cortó · duración | Volver a llamar |
 | `error` | No pudimos conectar + motivo | Intentar de nuevo |
 
 **Variables dinámicas iniciales (obligatorias).** Las herramientas del agente usan `auth_ok`, `verify_attempts`, `customer_name`, `verified_account` y `order_status`. Los *placeholders* configurados en el agente solo se aplican al probar desde el panel de ElevenLabs. En una llamada desde el navegador hay que enviarlos en `startSession`; si no, la sesión se corta al instante con `Missing required dynamic variables in tools: {'verified_account'}`. Los valores están en `src/config/agent.js` (`INITIAL_DYNAMIC_VARIABLES`), son los mismos placeholders del agente y no contienen datos personales.
+
+**Modo texto (sin micrófono).** "Escribir en lugar de hablar" abre la misma conversación con `startSession({ agentId, textOnly: true, dynamicVariables })`: no pide micrófono ni reproduce audio y el SDK usa WebSocket en vez de WebRTC. El agente permite el override `conversation.text_only`, así que no hace falta tocar su configuración. Lo que se escribe se envía con `sendUserMessage` y se muestra al instante en la transcripción; mientras se escribe se avisa con `sendUserActivity` para que el agente no tome el turno. Durante una llamada de voz también aparece la caja de texto, útil si hay ruido. Los temas rápidos usan el último modo elegido.
 
 **Accesos rápidos:** cada tema corresponde a un procedimiento real del agente. Con la llamada activa se envía como texto con `sendUserMessage`. Sin llamada, la inicia y el tema se manda recién después del saludo (el primer mensaje del agente no admite interrupciones).
 

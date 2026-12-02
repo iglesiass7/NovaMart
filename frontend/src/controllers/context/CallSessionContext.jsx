@@ -13,12 +13,16 @@ const initialState = {
   ended: null, // { reason: "user" | "agent" | "error", durationSec, message }
   error: "",
   pendingPrompt: null,
+  mode: "voice", // "voice" (llamada) | "text" (chat solo texto)
 };
 
 function reducer(state, action) {
   switch (action.type) {
     case "CALL_REQUESTED":
-      return { ...initialState, pendingPrompt: action.prompt ?? null };
+      return { ...initialState, mode: action.mode ?? "voice", pendingPrompt: action.prompt ?? null };
+    case "LOCAL_USER_MESSAGE":
+      // Lo que la persona escribe se muestra de inmediato; `local` permite descartar el eco si el servidor lo reenvía.
+      return { ...state, transcript: [...state.transcript, { id: action.id, role: "user", text: action.text, local: true }] };
     case "CONNECTED":
       return { ...state, startedAt: action.at, ended: null, error: "" };
     case "DISCONNECTED":
@@ -31,16 +35,22 @@ function reducer(state, action) {
           message: action.details?.reason === "error" ? action.details.message : "",
         },
       };
-    case "MESSAGE":
+    case "MESSAGE": {
       if (!action.text?.trim()) return state;
+      // Si el servidor devuelve como user_transcript un texto que ya mostramos localmente, no se duplica.
+      const lastUser = [...state.transcript].reverse().find((line) => line.role === "user");
+      if (action.role === "user" && lastUser?.local && lastUser.text.trim() === action.text.trim()) {
+        return { ...state, transcript: state.transcript.map((line) => (line === lastUser ? { ...line, local: false } : line)) };
+      }
       return { ...state, transcript: [...state.transcript, { id: action.id, role: action.role, text: action.text }] };
+    }
     case "TOOL_ACTIVITY":
       return { ...state, activity: [...state.activity, action.item] };
     case "ERROR": {
       // Sin mensaje explícito, distinguimos si la llamada llegó a conectarse o no.
       const fallback = state.startedAt
-        ? "Se interrumpió la conexión con la asistente. Puede volver a llamar."
-        : "No pudimos iniciar la llamada. Revise su conexión a internet e intente nuevamente.";
+        ? "Se interrumpió la conexión con la asistente. Puede intentar de nuevo."
+        : "No pudimos conectar con la asistente. Revise su conexión a internet e intente nuevamente.";
       return { ...state, error: action.message || fallback, pendingPrompt: null };
     }
     case "PROMPT_SENT":
@@ -80,12 +90,14 @@ export function CallSessionProvider({ children }) {
   }, []);
 
   // --- Acciones de la interfaz ---
-  const requestCall = useCallback((prompt) => dispatch({ type: "CALL_REQUESTED", prompt }), []);
+  const requestCall = useCallback((prompt, mode = "voice") => dispatch({ type: "CALL_REQUESTED", prompt, mode }), []);
   const queuePrompt = useCallback((prompt) => dispatch({ type: "PROMPT_QUEUED", prompt }), []);
   const markPromptSent = useCallback(() => dispatch({ type: "PROMPT_SENT" }), []);
+  const addLocalUserMessage = useCallback((text) => dispatch({ type: "LOCAL_USER_MESSAGE", id: nextId(), text }), []);
 
   const value = useMemo(() => ({
     ...state,
+    addLocalUserMessage,
     handleConnect,
     handleDisconnect,
     handleError,
@@ -94,7 +106,7 @@ export function CallSessionProvider({ children }) {
     markPromptSent,
     queuePrompt,
     requestCall,
-  }), [handleConnect, handleDisconnect, handleError, handleMessage, handleToolResponse, markPromptSent, queuePrompt, requestCall, state]);
+  }), [addLocalUserMessage, handleConnect, handleDisconnect, handleError, handleMessage, handleToolResponse, markPromptSent, queuePrompt, requestCall, state]);
 
   return <CallSessionContext.Provider value={value}>{children}</CallSessionContext.Provider>;
 }
