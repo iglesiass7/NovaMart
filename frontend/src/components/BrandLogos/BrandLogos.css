@@ -1,0 +1,13 @@
+.brand-logos { display: inline-grid; gap: 10px; justify-items: start; }
+.novamart-logo { display: inline-flex; align-items: center; gap: 11px; }
+.novamart-logo-mark { display: block; width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.novamart-logo-word { color: #fff; font: 600 30px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: -1px; }
+.novamart-logo-word strong { color: var(--nova-amber); font-weight: 700; }
+.brand-logos-partner { display: inline-flex; align-items: center; gap: 10px; padding-left: 55px; }
+.brand-logos-caption { color: #9aa8cc; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+.data-riders-logo { display: block; width: 132px; height: auto; }
+
+@media (max-width: 560px) {
+  .novamart-logo-word { font-size: 25px; }
+  .brand-logos-partner { padding-left: 0; }
+}
